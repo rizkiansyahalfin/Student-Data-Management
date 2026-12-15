@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export MYSQL_USER="${MYSQL_USER:-root}"
+export MYSQL_PASSWORD="${MYSQL_PASSWORD:-root}"
+export MYSQL_HOST="${MYSQL_HOST:-127.0.0.1}"
+export MYSQL_PORT="${MYSQL_PORT:-3306}"
+export DISABLE_SPRING=1
+
+echo "bin/reset runs db:seed, which deletes existing students, attendance, menus, and users."
+
+if [[ "${RESET_CONFIRM:-}" != "yes" ]]; then
+  if [[ ! -t 0 ]]; then
+    echo "Refusing to reset without a terminal. Set RESET_CONFIRM=yes to continue."
+    exit 1
+  fi
+
+  read -r -p "Type yes to wipe and reseed the development database: " answer
+  if [[ "$answer" != "yes" ]]; then
+    echo "Cancelled."
+    exit 1
+  fi
+fi
+
+exec bin/rails db:seed

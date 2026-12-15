@@ -25,7 +25,7 @@ A comprehensive web-based student data management system built with Ruby on Rail
 ## 🛠️ Technology Stack
 
 ### Backend
-- **Ruby**: 2.7.0
+- **Ruby**: 3.3.8
 - **Rails**: 6.0.2+
 - **Database**: MySQL
 - **Authentication**: Devise
@@ -48,11 +48,10 @@ A comprehensive web-based student data management system built with Ruby on Rail
 
 Before running this application, make sure you have the following installed:
 
-- Ruby 2.7.0
-- Rails 6.0.2+
-- MySQL 5.7+
-- Node.js 12+
-- Yarn
+- Ruby 3.3 (the version recorded in `Gemfile.lock`)
+- Bundler
+- MySQL 8, reachable over TCP at `127.0.0.1` (not only the local socket)
+- Node.js and Yarn 1
 
 ## 🚀 Installation
 
@@ -62,35 +61,19 @@ Before running this application, make sure you have the following installed:
    cd Student-Data-Management
    ```
 
-2. **Install Ruby dependencies**
+2. **Install dependencies and prepare the database**
    ```bash
-   bundle install
+   bin/setup
+   ```
+   This installs gems and JavaScript packages, creates the database if needed, and runs migrations. It seeds sample data only when the `users` table is empty. `db/seeds.rb` deletes existing records before inserting, so a later reseed is a separate command: `bin/reset`.
+
+3. **Start the application**
+   ```bash
+   bin/dev
    ```
 
-3. **Install JavaScript dependencies**
-   ```bash
-   yarn install
-   ```
-
-4. **Database setup**
-   ```bash
-   # Create database
-   rails db:create
-   
-   # Run migrations
-   rails db:migrate
-   
-   # Seed initial data (optional)
-   rails db:seed
-   ```
-
-5. **Start the application**
-   ```bash
-   rails server
-   ```
-
-6. **Access the application**
-   Open your browser and navigate to `http://localhost:3000`
+4. **Access the application**
+   Open `http://127.0.0.1:3000` and sign in with `admin@school.sch.id` / `password123` after the database has been seeded.
 
 ## 📊 Database Schema
 
@@ -124,25 +107,19 @@ Before running this application, make sure you have the following installed:
 ## 🔧 Configuration
 
 ### Environment Variables
-Create a `.env` file in the root directory:
+`bin/setup` and `bin/dev` default to the values in `.env.example`. Export different values if your MySQL account is not `root` / `root` on `127.0.0.1:3306`:
 
 ```env
-DATABASE_URL=mysql2://username:password@localhost/student_data_development
-SECRET_KEY_BASE=your_secret_key_here
+MYSQL_USER=root
+MYSQL_PASSWORD=root
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
 ```
+
+Rails does not load a `.env` file by itself. Export the variables in your shell, or rely on the defaults above.
 
 ### Database Configuration
-Update `config/database.yml` with your MySQL credentials:
-
-```yaml
-development:
-  adapter: mysql2
-  encoding: utf8mb4
-  database: student_data_development
-  username: your_username
-  password: your_password
-  host: localhost
-```
+`config/database.yml` reads those variables and falls back to `root` / `root` at `127.0.0.1:3306`. Connect with TCP (`-h 127.0.0.1`). Logging in as `root` through the Unix socket uses a different MySQL account and will be denied.
 
 ## 📁 Project Structure
 
@@ -242,7 +219,7 @@ rails test:system
 
 ### Docker Deployment (Optional)
 ```dockerfile
-FROM ruby:2.7.0
+FROM ruby:3.3
 # Add Dockerfile configuration here
 ```
 
